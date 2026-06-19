@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CI/CD Pipeline
 
 on:
   push:
@@ -10,6 +10,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  # Integração Contínua (CI)
   build-and-test:
     runs-on: ubuntu-latest
 
@@ -37,3 +38,22 @@ jobs:
 
       - name: Gerar build
         run: pnpm build
+
+  # Entrega Contínua (CD)
+  deploy:
+    name: Deploy
+
+    needs: build-and-test
+
+    runs-on: ubuntu-latest
+
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Executar deploy
+        run: |
+          chmod +x deploy.sh
+          ./deploy.sh
